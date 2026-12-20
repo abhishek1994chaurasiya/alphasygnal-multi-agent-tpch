@@ -1,0 +1,20 @@
+model: mart_regional_margin
+primary_key:
+  - region_name
+  - order_year
+required_columns:
+  region_name: VARCHAR
+  order_year: BIGINT
+  line_count: BIGINT
+  gross_revenue: DECIMAL
+  net_revenue: DECIMAL
+not_null:
+  - region_name
+  - order_year
+  - gross_revenue
+min_rows: 1
+reconciliation:
+  - name: regional_gross_revenue_matches_raw
+    source_sql: "SELECT COALESCE(SUM(l_extendedprice), 0) FROM raw.lineitem"
+    target_sql: "SELECT COALESCE(SUM(gross_revenue), 0) FROM {table}"
+    tolerance: 0.01

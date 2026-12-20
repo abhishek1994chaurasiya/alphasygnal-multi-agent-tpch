@@ -1,0 +1,33 @@
+model: fct_order_lines
+primary_key:
+  - l_orderkey
+  - l_linenumber
+required_columns:
+  l_orderkey: BIGINT
+  l_linenumber: BIGINT
+  l_partkey: BIGINT
+  l_suppkey: BIGINT
+  o_custkey: BIGINT
+  o_orderdate: DATE
+  o_orderstatus: VARCHAR
+  l_quantity: DECIMAL
+  l_extendedprice: DECIMAL
+  l_discount: DECIMAL
+  l_tax: DECIMAL
+  net_revenue: DECIMAL
+not_null:
+  - l_orderkey
+  - l_linenumber
+  - l_partkey
+  - o_custkey
+  - l_extendedprice
+min_rows: 1
+reconciliation:
+  - name: lineitem_extendedprice_matches_raw
+    source_sql: "SELECT COALESCE(SUM(l_extendedprice), 0) FROM raw.lineitem"
+    target_sql: "SELECT COALESCE(SUM(l_extendedprice), 0) FROM {table}"
+    tolerance: 0.01
+  - name: lineitem_row_count_matches_raw
+    source_sql: "SELECT COUNT(*) FROM raw.lineitem"
+    target_sql: "SELECT COUNT(*) FROM {table}"
+    tolerance: 0.0

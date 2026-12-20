@@ -1,0 +1,50 @@
+warehouse_db: warehouse.duckdb
+schemas:
+  raw: raw
+  prod: prod
+  meta: meta
+
+shared_models:
+  - name: dim_customer
+    sql: sql/shared/dim_customer.sql
+    contract: config/contracts/dim_customer.yaml
+  - name: dim_part
+    sql: sql/shared/dim_part.sql
+    contract: config/contracts/dim_part.yaml
+  - name: fct_order_lines
+    sql: sql/shared/fct_order_lines.sql
+    contract: config/contracts/fct_order_lines.yaml
+
+squads:
+  - id: squad_pricing
+    owner: Pricing & Margin Team
+    workspace_schema: ws_pricing
+    models:
+      - name: mart_regional_margin
+        sql: sql/squad_pricing/mart_regional_margin.sql
+        contract: config/contracts/mart_regional_margin.yaml
+        depends_on:
+          - prod.dim_customer
+          - prod.fct_order_lines
+
+  - id: squad_fulfillment
+    owner: Customer Fulfillment Team
+    workspace_schema: ws_fulfillment
+    models:
+      - name: mart_customer_ltv
+        sql: sql/squad_fulfillment/mart_customer_ltv.sql
+        contract: config/contracts/mart_customer_ltv.yaml
+        depends_on:
+          - prod.dim_customer
+          - prod.fct_order_lines
+
+  - id: squad_supplier
+    owner: Supplier Risk Team
+    workspace_schema: ws_supplier
+    models:
+      - name: mart_supplier_scorecard
+        sql: sql/squad_supplier/mart_supplier_scorecard.sql
+        contract: config/contracts/mart_supplier_scorecard.yaml
+        depends_on:
+          - prod.dim_part
+          - prod.fct_order_lines

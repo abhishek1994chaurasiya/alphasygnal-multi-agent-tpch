@@ -1,0 +1,22 @@
+model: mart_customer_ltv
+primary_key:
+  - c_custkey
+required_columns:
+  c_custkey: BIGINT
+  region_name: VARCHAR
+  c_mktsegment: VARCHAR
+  order_count: BIGINT
+  lifetime_net_revenue: DECIMAL
+not_null:
+  - c_custkey
+  - region_name
+min_rows: 1
+foreign_keys:
+  - column: c_custkey
+    ref_table: prod.dim_customer
+    ref_column: c_custkey
+reconciliation:
+  - name: customer_ltv_matches_fct_order_lines
+    source_sql: "SELECT COALESCE(SUM(net_revenue), 0) FROM prod.fct_order_lines"
+    target_sql: "SELECT COALESCE(SUM(lifetime_net_revenue), 0) FROM {table}"
+    tolerance: 0.01

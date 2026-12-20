@@ -1,0 +1,20 @@
+model: dim_part
+primary_key:
+  - p_partkey
+required_columns:
+  p_partkey: BIGINT
+  p_name: VARCHAR
+  p_mfgr: VARCHAR
+  p_brand: VARCHAR
+  p_type: VARCHAR
+  p_size: INTEGER
+  p_retailprice: DECIMAL
+not_null:
+  - p_partkey
+  - p_brand
+min_rows: 1
+reconciliation:
+  - name: part_row_count_matches_raw
+    source_sql: "SELECT COUNT(*) FROM raw.part"
+    target_sql: "SELECT COUNT(*) FROM {table}"
+    tolerance: 0.0

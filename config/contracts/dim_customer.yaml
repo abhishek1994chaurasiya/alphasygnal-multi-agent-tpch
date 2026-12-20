@@ -1,0 +1,20 @@
+model: dim_customer
+primary_key:
+  - c_custkey
+required_columns:
+  c_custkey: BIGINT
+  c_name: VARCHAR
+  c_mktsegment: VARCHAR
+  c_acctbal: DECIMAL
+  nation_name: VARCHAR
+  region_name: VARCHAR
+not_null:
+  - c_custkey
+  - nation_name
+  - region_name
+min_rows: 1
+reconciliation:
+  - name: customer_row_count_matches_raw
+    source_sql: "SELECT COUNT(*) FROM raw.customer"
+    target_sql: "SELECT COUNT(*) FROM {table}"
+    tolerance: 0.0

@@ -1,0 +1,19 @@
+model: mart_supplier_scorecard
+primary_key:
+  - s_suppkey
+required_columns:
+  s_suppkey: BIGINT
+  s_name: VARCHAR
+  nation_name: VARCHAR
+  distinct_parts: BIGINT
+  total_lines_shipped: BIGINT
+  total_gross_revenue: DECIMAL
+not_null:
+  - s_suppkey
+  - nation_name
+min_rows: 1
+reconciliation:
+  - name: supplier_gross_revenue_matches_raw
+    source_sql: "SELECT COALESCE(SUM(l_extendedprice), 0) FROM raw.lineitem"
+    target_sql: "SELECT COALESCE(SUM(total_gross_revenue), 0) FROM {table}"
+    tolerance: 0.01
