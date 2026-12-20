@@ -1,1 +1,6 @@
-venv_alpha_sygnal
+warehouse.duckdb
+warehouse.duckdb.wal
+venv_alpha_sygnal/
+__pycache__/
+.pytest_cache/
+.DS_Store
